@@ -1,23 +1,21 @@
+
 CC = sdcc
+CFLAGS = -mmcs51 --model-small -Iinclude
 
-MCU = -mmcs51
-MODEL = --model-small
+TARGET ?= main
 
-CFLAGS = $(MCU) $(MODEL) -Iinclude
-
-TARGET = build/main
-
-SRC = $(wildcard src/*.c)
-OBJ = $(patsubst src/%.c,build/%.rel,$(SRC))
+SRC = $(if $(filter main,$(TARGET)),src/main.c,test/pcb/$(TARGET).c)
+BUILD = build/$(TARGET)
+OBJ = $(BUILD).rel
 
 .PHONY: all clean
 
-all: $(TARGET).ihx
+all: $(BUILD).ihx
 
-$(TARGET).ihx: $(OBJ)
+$(BUILD).ihx: $(OBJ)
 	$(CC) $(CFLAGS) -o $@ $^
 
-build/%.rel: src/%.c | build
+$(OBJ): $(SRC) | build
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 build:
