@@ -1,6 +1,6 @@
 #include <8051.h>
 
-#define RAM_SIZE 16384
+#define RAM_SIZE 16384 //16kB
 #define DATA_WRITE_PIN P3_6
 #define DATA_READ_PIN P3_7
 #define AD_PIN1 P2_0

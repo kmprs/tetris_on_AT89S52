@@ -2,8 +2,10 @@
 
 void delay(void)
 {
-    unsigned int i;
-    for (i = 0; i < 50000; i++);
+    unsigned long i;
+    for (i = 0; i < 50000; i++){
+        volatile unsigned long value = i;
+    }
 }
 
 void main(void)

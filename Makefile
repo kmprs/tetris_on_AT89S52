@@ -9,10 +9,8 @@ BUILD = build/$(TARGET)
 OBJ = $(BUILD).rel
 
 AVRDUDE = avrdude
-MCU = 89S52
-PROGRAMMER = avrisp
-PORT = /dev/ttyACM0
-BAUD = 19200
+MCU = 89s52
+PROGRAMMER = usbasp
 
 .PHONY: all clean
 
@@ -32,5 +30,4 @@ clean:
 
 flash: $(BUILD).ihx
 	$(AVRDUDE) -p $(MCU) -c $(PROGRAMMER) \
-		-P $(PORT) -b $(BAUD) \
 		-U flash:w:$<:i
