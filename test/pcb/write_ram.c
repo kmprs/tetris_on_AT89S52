@@ -1,51 +1,53 @@
 #include <8051.h>
+#include <stdint.h>
 
 #define RAM_SIZE 16384 //16kB
-#define DATA_WRITE_PIN P3_6
-#define DATA_READ_PIN P3_7
-#define AD_PIN1 P2_0
-#define AD_PIN2 P2_1
-#define SET_RAM_WRITE_MODE() do { AD_PIN1 = 0; AD_PIN2 = 0; } while(0)
-#define SET_RAM_READ_MODE() do { AD_PIN1 = 0; AD_PIN2 = 0; } while(0)
-#define SET_LED_MATRIX_WRITE_MODE_1() do { AD_PIN1 = 1; AD_PIN2 = 1; } while(0)
-#define SET_LED_MATRIX_WRITE_MODE_2() do { AD_PIN1 = 1; AD_PIN2 = 0; } while(0)
 
+volatile __xdata unsigned char *ram = (volatile __xdata unsigned char *)0x0000;
+uint8_t is_equal;
 
-void fill_ram(unsigned char);
-void read_ram(void);
-
+void delay(void)
+{
+    for (volatile uint16_t i = 0; i < 50000; i++);
+}
 
 void main(void)
 {
     while (1)
     {
         // write into ram
-        SET_RAM_WRITE_MODE();
-        fill_ram(0x00);
+        for (unsigned int i = 0; i < RAM_SIZE; i++)
+        {
+            ram[i] = (unsigned char)(i % 0xFF);
+        }
 
         // read from ram
-        SET_RAM_READ_MODE();
-        read_ram();
-    }
-}
+        is_equal = 1;
+        for (unsigned int i = 0; i < RAM_SIZE; i++)
+        {
+            unsigned char c = (unsigned char)(i % 0xFF);
+            unsigned char value = ram[i];
+            if (c != value)
+            {
+                is_equal = 0;
+                break;
+            }
+        }
+        if (is_equal)
+        {
+            P3_1 = 1;
+            P3_5 = 0;
+        } else
+        {
+            P3_1 = 0;
+            P3_5 = 1;
+        }
+        delay();
 
-
-void fill_ram(unsigned char value)
-{
-    __xdata unsigned char *ram = (__xdata unsigned char *)0x0000;
-    for (unsigned int i = 0; i < RAM_SIZE; i++)
-    {
-        ram[i] = value;
-    }
-}
-
-
-void read_ram(void)
-{
-    __xdata unsigned char *ram = (__xdata unsigned char *)0x0000;
-    for (unsigned int i = 0; i < RAM_SIZE; i++)
-    {
-        unsigned char value = ram[i];
+        // reset status LEDs
+        P3_1 = 1;
+        P3_5 = 1;
+        delay();
     }
 }
 

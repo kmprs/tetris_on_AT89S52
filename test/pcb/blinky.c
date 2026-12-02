@@ -1,11 +1,9 @@
 #include <8051.h>
+#include <stdint.h>
 
 void delay(void)
 {
-    unsigned long i;
-    for (i = 0; i < 50000; i++){
-        volatile unsigned long value = i;
-    }
+    for (volatile uint16_t i = 0; i < 50000; i++);
 }
 
 void main(void)
