@@ -1,5 +1,10 @@
 CC = sdcc
+:xa
+
+
 CFLAGS = -mmcs51 --model-small -Iinclude
+LDFLAGS = --xram-loc 0x0000 --xram-size 0x4000
+
 TARGET ?= main
 BUILD = build/$(TARGET)
 AVRDUDE = avrdude
@@ -28,7 +33,7 @@ OBJ = $(patsubst %.c,$(BUILD)/%.rel,$(SRC))
 all: $(BUILD).ihx
 
 $(BUILD).ihx: $(OBJ)
-	$(CC) $(CFLAGS) -o $@ $^
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
 $(BUILD)/%.rel: %.c
 	mkdir -p $(dir $@)
@@ -40,3 +45,4 @@ clean:
 flash: $(BUILD).ihx
 	$(AVRDUDE) -p $(MCU) -c $(PROGRAMMER) \
 		-U flash:w:$<:i
+
