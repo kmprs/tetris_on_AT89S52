@@ -22,12 +22,6 @@ void timer0_isr(void) __interrupt (1)
     TL0 = 0x7D;
 
     timer_ticks++;
-
-    if (timer_ticks >= 500)
-    {
-        timer_ticks = 0;
-        P3_1 = !P3_1;
-    }
 }
 
 void main(void)
@@ -46,6 +40,17 @@ void main(void)
     // start Timer 0
     TR0 = 1;
 
-    while (1){}
+    while (1){
+        if (timer_ticks >= 500)
+        {
+            // deactivate interrupts from timer 0 to 
+            // prevent race conditions
+            EA = 0;
+            timer_ticks = 0;
+            EA = 1;
+
+            P3_1 = !P3_1;
+        }
+    }
 }
 

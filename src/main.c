@@ -1,7 +1,84 @@
-#include <stdio.h>
+#include <8051.h>
+#include <stdint.h>
+#include "game/game.h"
+#include "hardware/input.h"
+#include "hardware/timer.h"
 
-int main(void){
 
-    return 1;
+#define GAME_UPDATE_PERIOD_MS 667 // period per game update: 1/(1.5hz/1000ms)
+
+
+static void process_input(GameState *game);
+
+
+int main(void)
+{
+    __xdata GameState game;
+    uint16_t last_gravity_time = 0;
+    uint16_t current_time = 0; 
+
+    timer_init();
+    input_init();
+    game_init(&game);
+
+    while (1) 
+    {
+        process_input(&game);
+        if (!game.game_over) 
+        {
+            current_time = timer_get_time_ms();
+            if ((uint16_t)(current_time - last_gravity_time) >= GAME_UPDATE_PERIOD_MS) 
+            {
+                game_update(&game);
+                last_gravity_time = current_time;
+            }
+        } else 
+        {
+            game_reset(&game);
+            last_gravity_time = timer_get_time_ms();
+        }
+
+        // hardware game state update
+        timer_update_display(&game.board);
+    }
+}
+
+
+static void process_input(GameState *game)
+{
+    InputEvent event = input_poll();
+
+    switch (event) {
+        case INPUT_EVENT_LEFT:
+            game_move_left(game);
+            break;
+
+        case INPUT_EVENT_RIGHT:
+            game_move_right(game);
+            break;
+
+        case INPUT_EVENT_ROTATE:
+            game_rotate(game);
+            break;
+
+        case INPUT_EVENT_SOFT_DROP:
+            game_soft_drop(game);
+            break;
+
+        case INPUT_EVENT_HARD_DROP:
+            game_hard_drop(game);
+            break;
+
+        case INPUT_EVENT_RESTART:
+            if (game->game_over) {
+                game_reset(game);
+            }
+            break;
+        case INPUT_EVENT_NO_EVENT:
+            break;
+
+        default:
+            break;
+    }
 }
 
