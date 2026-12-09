@@ -1,7 +1,10 @@
 #ifndef TIMER_H
 #define TIMER_H
 #include <stdint.h>
-#include <8051.h>
+
+#ifdef PLATFORM_MCS51
+    #include <8051.h>
+#endif
 
 #include "../game/game.h"
 
@@ -11,7 +14,16 @@ void timer_init(void);
 uint16_t timer_get_time_ms(void);  
 
 /* Updates the game board used by the LED matrix */
-void timer_update_display(const __xdata Board*);
+#ifdef DPLATFORM_MCS51
+    void timer_update_display(const __xdata Board*);
+#else
+    void timer_update_display(const Board*);
+#endif
+
+
+#ifdef DPLATFORM_NATIVE
+    void timer_update_display(const __xdata Board*);
+#endif
 
 // DEBUG
 void matrix_set(uint8_t x, uint8_t y, uint8_t color);

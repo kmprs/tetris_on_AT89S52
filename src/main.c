@@ -1,4 +1,7 @@
-#include <8051.h>
+#ifdef PLATFORM_MCS51
+    #include <8051.h>
+#endif 
+
 #include <stdint.h>
 #include "game/game.h"
 #include "hardware/input.h"
@@ -15,7 +18,11 @@ static uint8_t every_ms(uint16_t *last, uint16_t period);
 
 int main(void)
 {
+#ifdef DPLATFORM_MCS51
     __xdata GameState game;
+#else
+    GameState game;
+#endif
     uint16_t last_gravity_time = 0;
     uint16_t current_time = 0; 
  
@@ -44,7 +51,6 @@ int main(void)
         timer_update_display(&game.board);
   
     }
-     test_led_matrix();
      return 0;
 }
 
