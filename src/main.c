@@ -93,6 +93,7 @@ static void delay_ms(uint16_t duration)
     while ((uint16_t)(timer_get_time_ms() - start) < duration){}
 }
 
+/** Determines whether a specific amount has passed */
 static uint8_t every_ms(uint16_t *last, uint16_t period)
 {
     if ((uint16_t)(timer_get_time_ms() - *last) >= period)
