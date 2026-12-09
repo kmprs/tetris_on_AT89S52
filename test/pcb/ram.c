@@ -1,7 +1,7 @@
 #include <8051.h>
 #include <stdint.h>
 
-#define RAM_SIZE 16384 //16kB
+#define RAM_SIZE 8192 //16kB
 
 volatile __xdata unsigned char *ram = (volatile __xdata unsigned char *)0x0000;
 uint8_t is_equal;
@@ -35,11 +35,11 @@ void main(void)
         }
         if (is_equal)
         {
-            P3_1 = 1;
-            P3_5 = 0;
+            P3_1 = 1; // green
+            P3_5 = 0; // red
         } else
         {
-            P3_1 = 0;
+            P3_1 = 1;
             P3_5 = 1;
         }
         delay();
