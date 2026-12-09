@@ -12,15 +12,17 @@
 #define MODULES       8
 #define LEDS_PER_MODULE 8
 
-// 8 rows * 60 FPS = 400 interrupts/second
+// 8 rows * 50 FPS = 400 interrupts/second
 #define TIMER_0_COUNTS  (FOSC_HZ / 12UL / 400UL)
 #define TIMER_0_RELOAD  (65536UL - TIMER_0_COUNTS)
 // 1 ms
-#define TIMER_1_COUNTS  (FOSC_HZ / 12UL / 400UL)
-#define TIMER_1_RELOAD  (65536UL - TIMER_0_COUNTS)
+#define TIMER_1_COUNTS  (FOSC_HZ / 12UL / 1000UL)
+#define TIMER_1_RELOAD  (65536UL - TIMER_1_COUNTS)
 
-// framebuffer: image[x][y], values 0..7
-static __xdata volatile uint8_t image[32][16];
+// framebuffer: [row][module][column], values 0..7
+// we need to define the framebuffer this way to 
+// iterate over the rows faster
+static __xdata volatile uint8_t frame[8][8][8];
 static volatile uint8_t current_row = 0;
 static volatile uint16_t current_time_ms = 0;
 
@@ -41,14 +43,14 @@ static uint8_t encode_color(uint8_t color)
 {
     switch (color & 7)
     {
-        case 0: return 0x00; // Black
-        case 1: return 0x30; // Red
-        case 2: return 0x0C; // Green
-        case 3: return 0x03; // Blue
-        case 4: return 0x3C; // Yellow
-        case 5: return 0x33; // Magenta
-        case 6: return 0x0F; // Cyan
-        case 7: return 0x3F; // White
+        case 0: return 0x00; // black
+        case 1: return 0x30; // red
+        case 2: return 0x0C; // green
+        case 3: return 0x03; // blue
+        case 4: return 0x3C; // yellow
+        case 5: return 0x33; // magenta
+        case 6: return 0x0F; // cyan
+        case 7: return 0x3F; // white
     }
 
     return 0x00;
@@ -56,68 +58,67 @@ static uint8_t encode_color(uint8_t color)
 
 void matrix_set(uint8_t x, uint8_t y, uint8_t color)
 {
+    uint8_t module, row, column;
+
     if (x >= MATRIX_WIDTH || y >= MATRIX_HEIGHT)
         return;
 
-    image[x][y] = color & 7;
+    module = ((y >> 3) << 2) | (x >> 3);
+    row = y & 7;
+    column = x & 7;
+    frame[row][module][column] = encode_color(color);
 }
 
 void matrix_clear(uint8_t color)
 {
-    uint8_t x, y;
+    uint8_t row, module, column;
+    uint8_t encoded_color = encode_color(color);
 
-    for (x = 0; x < MATRIX_WIDTH; x++)
-    {
-        for (y = 0; y < MATRIX_HEIGHT; y++)
-        {
-            image[x][y] = color & 7;
-        }
-    }
+    for (row = 0; row < 8; row++)
+        for (module = 0; module < 8; module++)
+            for (column = 0; column < 8; column++)
+                frame[row][module][column] = encoded_color;
 }
 
 static void display_row(uint8_t row)
 {
-    uint8_t module;
-    uint8_t col;
+    __xdata uint8_t* src = &frame[row][0][0];
+    __xdata volatile uint8_t* destination;
+    uint8_t module, column;
 
-    uint8_t x, y;
-    uint8_t color;
+    // deactivate all rows
+    for (module = 0; module < MODULES; module++)
+        // see data sheet/ lecture slides
+        *(__xdata volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x00;
 
-    uint16_t base;
-
-    // all modules
+    // load column data for this row
+    destination = (__xdata volatile uint8_t *)(LED_BASE);
     for (module = 0; module < MODULES; module++)
     {
-        base = LED_BASE + ((uint16_t)module * 16);
-        for (col = 0; col < LEDS_PER_MODULE; col++)
-        {
-            // module arrangement:
-            //  0  1  2  3
-            //  4  5  6  7
+        destination[0] = src[0];
+        destination[1] = src[1];
+        destination[2] = src[2];
+        destination[3] = src[3];
+        destination[4] = src[4];
+        destination[5] = src[5];
+        destination[6] = src[6];
+        destination[7] = src[7];
 
-            x = ((module % 4) * 8) + col;
-            y = ((module / 4) * 8) + row;
-
-            color = image[x][y];
-
-            led_write(base + col, encode_color(color));
-        }
+        src += 8;// next module 8 bytes in frame
+        destination += 16; // next module 16-byte register block
     }
 
-    // enable selected row on every module
+    // activate this row
     for (module = 0; module < MODULES; module++)
     {
-        base = LED_BASE + ((uint16_t)module * 16);
-
-        // D3 = enable; D2:D0 = row number
-        led_write(base + 8, 0x08 | (row & 0x07));
+        // enable (bit 3), row number (bit 0..2)
+        *(__xdata volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x08 | row;
     }
 }
 
 // timer 0 ISR
 void timer0_isr(void) __interrupt(1)
 {
-    static uint8_t divider = 0;
     // reload timer
     TH0 = (uint8_t)(TIMER_0_RELOAD >> 8);
     TL0 = (uint8_t)(TIMER_0_RELOAD & 0xFF);
@@ -126,13 +127,6 @@ void timer0_isr(void) __interrupt(1)
     current_row++;
     if (current_row >= 8)
         current_row = 0;
-
-    divider++;
-    if (divider >= 60)
-    {
-        divider = 0;
-        P3_1 = !P3_1;
-    }
 }
 
 // timer 1: count ms
@@ -150,9 +144,6 @@ void timer1_isr(void) __interrupt (3)
     TL1 = 0x7D;
 
     current_time_ms++;
-    if (current_time_ms % 200 == 199){
-        P3_1 = !P3_1;
-    }
 }
 
 // timer initialization
@@ -185,6 +176,7 @@ void timer_init(void)
     timer0_init();
     timer1_init();
 
+    PT1 = 1; // timer 1 should receive priority
     EA = 1;
 }
 
@@ -208,7 +200,7 @@ void timer_update_display(const __xdata Board *board)
     {
         for (x = 0; x < MATRIX_WIDTH; x++)
         {
-            image[x][y] = board->cells[y][x] & 7;
+            matrix_set(x, y, board->cells[y][x]);
         }
     }
 }

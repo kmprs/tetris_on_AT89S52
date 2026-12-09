@@ -13,16 +13,32 @@ static void process_input(GameState *game);
 static void delay_ms(uint16_t duration)
 {
     uint16_t start = timer_get_time_ms();
-    while ((uint16_t)(timer_get_time_ms() - start) < duration);
+    while ((uint16_t)(timer_get_time_ms() - start) < duration){}
+}
+
+static uint8_t every_ms(uint16_t *last, uint16_t period)
+{
+    if ((uint16_t)(timer_get_time_ms() - *last) >= period)
+    {
+        *last += period;
+        return 1;
+    }
+    return 0;
 }
 
 static void test_led_matrix(void)
 {
     uint8_t color;
     uint8_t x, y;
+    uint16_t current_time = timer_get_time_ms();
 
     while (1)
     {
+    // *(__xdata volatile uint8_t *)0x8000 = 0x30;   // x: 0, y: 0: red; 
+    // *(__xdata volatile uint8_t *)0x8001 = 0x0c;   // x: 0, y: 1: green; 
+    // *(__xdata volatile uint8_t *)0x8003 = 0x03;   // x: 0, y: 3: blue; 
+    // *(__xdata volatile uint8_t *)0x8008 = 0x08;
+    // delay_ms(2);
         // Test all 8 colors
         for (color = 0; color < 8; color++)
         {
