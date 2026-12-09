@@ -9,12 +9,9 @@
 
 
 static void process_input(GameState *game);
+static void delay_ms(uint16_t duration);
+static uint8_t every_ms(uint16_t *last, uint16_t period);
 
-static void delay_ms(uint16_t duration)
-{
-    uint16_t start = timer_get_time_ms();
-    while ((uint16_t)(timer_get_time_ms() - start) < duration);
-}
 
 int main(void)
 {
@@ -90,3 +87,18 @@ static void process_input(GameState *game)
     }
 }
 
+static void delay_ms(uint16_t duration)
+{
+    uint16_t start = timer_get_time_ms();
+    while ((uint16_t)(timer_get_time_ms() - start) < duration){}
+}
+
+static uint8_t every_ms(uint16_t *last, uint16_t period)
+{
+    if ((uint16_t)(timer_get_time_ms() - *last) >= period)
+    {
+        *last += period;
+        return 1;
+    }
+    return 0;
+}
