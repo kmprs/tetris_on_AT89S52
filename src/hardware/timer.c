@@ -14,13 +14,13 @@
 
 // 8 rows * 60 FPS = 400 interrupts/second
 #define TIMER_0_COUNTS  (FOSC_HZ / 12UL / 400UL)
-#define TIMER_0_RELOAD  (65536UL - TIMER_COUNTS)
+#define TIMER_0_RELOAD  (65536UL - TIMER_0_COUNTS)
 // 1 ms
 #define TIMER_1_COUNTS  (FOSC_HZ / 12UL / 400UL)
-#define TIMER_1_RELOAD  (65536UL - TIMER_COUNTS)
+#define TIMER_1_RELOAD  (65536UL - TIMER_0_COUNTS)
 
 // framebuffer: image[x][y], values 0..7
-static volatile Board image[32][16];
+static __xdata volatile uint8_t image[32][16];
 static volatile uint8_t current_row = 0;
 static volatile uint16_t current_time_ms = 0;
 
@@ -117,14 +117,22 @@ static void display_row(uint8_t row)
 // timer 0 ISR
 void timer0_isr(void) __interrupt(1)
 {
+    static uint8_t divider = 0;
     // reload timer
-    TH0 = (uint8_t)(TIMER_RELOAD >> 8);
-    TL0 = (uint8_t)(TIMER_RELOAD & 0xFF);
+    TH0 = (uint8_t)(TIMER_0_RELOAD >> 8);
+    TL0 = (uint8_t)(TIMER_0_RELOAD & 0xFF);
 
     display_row(current_row);
     current_row++;
     if (current_row >= 8)
         current_row = 0;
+
+    divider++;
+    if (divider >= 60)
+    {
+        divider = 0;
+        P3_1 = !P3_1;
+    }
 }
 
 // timer 1: count ms
@@ -141,34 +149,32 @@ void timer1_isr(void) __interrupt (3)
     TH1 = 0xF9;
     TL1 = 0x7D;
 
-    timer_ticks++;
+    current_time_ms++;
+    if (current_time_ms % 200 == 199){
+        P3_1 = !P3_1;
+    }
 }
 
 // timer initialization
 void timer0_init(void)
 {
-    // Timer 0, mode 1 (16-bit)
     TMOD &= 0xF0;
     TMOD |= 0x01;
 
-    TH0 = (uint8_t)(TIMER_RELOAD >> 8);
-    TL0 = (uint8_t)(TIMER_RELOAD & 0xFF);
+    TH0 = (uint8_t)(TIMER_0_RELOAD >> 8);
+    TL0 = (uint8_t)TIMER_0_RELOAD;
 
-    // enable timer 0 interrupt; global interrupts
     ET0 = 1;
-    EA = 1;
     TR0 = 1;
 }
 
 void timer1_init(void)
 {
-    // Timer 1, mode 1 (16-bit)
     TMOD &= 0x0F;
     TMOD |= 0x10;
 
-    // 1 ms
-    TH1 = 0xF9;
-    TL1 = 0x7D;
+    TH1 = (uint8_t)(TIMER_1_RELOAD >> 8);
+    TL1 = (uint8_t)TIMER_1_RELOAD;
 
     ET1 = 1;
     TR1 = 1;
@@ -178,18 +184,31 @@ void timer_init(void)
 {
     timer0_init();
     timer1_init();
+
+    EA = 1;
 }
 
 uint16_t timer_get_time_ms(void)
 {
-    return 0;
+    uint16_t result;
+    __bit old_ea = EA;
+
+    EA = 0;
+    result = current_time_ms;
+    EA = old_ea;
+
+    return result;
 }
 
-void timer_update_display(Board *board)
+void timer_update_display(const __xdata Board *board)
 {
-    image = *Board;
+    uint8_t x, y;
+
+    for (y = 0; y < MATRIX_HEIGHT; y++)
+    {
+        for (x = 0; x < MATRIX_WIDTH; x++)
+        {
+            image[x][y] = board->cells[y][x] & 7;
+        }
+    }
 }
-
-
-
-
