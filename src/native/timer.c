@@ -118,6 +118,10 @@ void timer_update_display(const Board *board)
 
 void timer_cleanup(void)
 {
-    printf("\033[0m\033[?25h\033[?7h\n");
-    fflush(stdout);
+    static int cleaned = 0;
+    static const char seq[] = "\033[0m\033[?7h\033[?25h\r\n";
+
+    if (cleaned) return;
+    cleaned = 1;
+    write_all(seq, sizeof seq - 1);
 }

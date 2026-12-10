@@ -21,8 +21,9 @@ uint16_t timer_get_time_ms(void);
 #endif
 
 
-#ifdef DPLATFORM_NATIVE
-    void timer_update_display(const __xdata Board*);
+#ifdef PLATFORM_NATIVE
+    void timer_update_display(const Board*);
+    void timer_cleanup(void);
 #endif
 
 // DEBUG

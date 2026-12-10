@@ -1,4 +1,4 @@
-#ifdef DPLATFORM_MCS51
+#ifdef PLATFORM_MCS51
     #include <8051.h>
 #endif 
 
@@ -18,7 +18,7 @@ static uint8_t every_ms(uint16_t *last, uint16_t period);
 
 int main(void)
 {
-#ifdef DPLATFORM_MCS51
+#ifdef PLATFORM_MCS51
     __xdata GameState game;
 #else
     GameState game;
@@ -51,6 +51,10 @@ int main(void)
         timer_update_display(&game.board);
   
     }
+
+#ifdef PLATFORM_NATIVE
+    timer_cleanup();
+#endif
      return 0;
 }
 
