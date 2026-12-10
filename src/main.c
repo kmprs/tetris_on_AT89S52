@@ -1,4 +1,4 @@
-#ifdef PLATFORM_MCS51
+#ifdef DPLATFORM_MCS51
     #include <8051.h>
 #endif 
 
@@ -8,7 +8,7 @@
 #include "hardware/timer.h"
 
 
-#define GAME_UPDATE_PERIOD_MS 667 // period per game update: 1/(1.5hz/1000ms)
+#define GAME_UPDATE_PERIOD_MS 333 // 4hz
 
 
 static void process_input(GameState *game);
