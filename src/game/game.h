@@ -6,7 +6,6 @@
 #define BOARD_WIDTH  32
 #define BOARD_HEIGHT 16
 
-// x is facing downward, y sideways
 typedef struct {
     uint8_t cells[BOARD_HEIGHT][BOARD_WIDTH];
 } Board;

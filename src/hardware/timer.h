@@ -4,6 +4,9 @@
 
 #ifdef PLATFORM_MCS51
     #include <8051.h>
+    #define XDATA __xdata
+#else
+    #define XDATA
 #endif
 
 #include "../game/game.h"
@@ -14,15 +17,9 @@ void timer_init(void);
 uint16_t timer_get_time_ms(void);  
 
 /* Updates the game board used by the LED matrix */
-#ifdef PLATFORM_MCS51
-    void timer_update_display(const __xdata Board*);
-#else
-    void timer_update_display(const Board*);
-#endif
-
+void timer_update_display(const XDATA Board*);
 
 #ifdef PLATFORM_NATIVE
-    void timer_update_display(const Board*);
     void timer_cleanup(void);
 #endif
 

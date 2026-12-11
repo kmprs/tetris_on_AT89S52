@@ -1,6 +1,9 @@
 #ifdef PLATFORM_MCS51
     #include <8051.h>
-#endif 
+    #define XDATA __xdata
+#else 
+    #define XDATA
+#endif
 
 #include <stdint.h>
 #include "game/game.h"
@@ -18,11 +21,7 @@ static uint8_t every_ms(uint16_t *last, uint16_t period);
 
 int main(void)
 {
-#ifdef PLATFORM_MCS51
-    __xdata GameState game;
-#else
-    GameState game;
-#endif
+    XDATA GameState game;
     uint16_t last_gravity_time = 0;
     uint16_t current_time = 0; 
  
