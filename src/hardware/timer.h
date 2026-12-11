@@ -14,7 +14,7 @@ void timer_init(void);
 uint16_t timer_get_time_ms(void);  
 
 /* Updates the game board used by the LED matrix */
-#ifdef DPLATFORM_MCS51
+#ifdef PLATFORM_MCS51
     void timer_update_display(const __xdata Board*);
 #else
     void timer_update_display(const Board*);
