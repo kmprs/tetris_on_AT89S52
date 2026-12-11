@@ -1,11 +1,17 @@
-#include <8051.h>
+#ifdef PLATFORM_MCS51
+    #include <8051.h>
+    #define XDATA __xdata
+#else 
+    #define XDATA
+#endif
+
 #include <stdint.h>
 #include "game/game.h"
 #include "hardware/input.h"
 #include "hardware/timer.h"
 
 
-#define GAME_UPDATE_PERIOD_MS 667 // period per game update: 1/(1.5hz/1000ms)
+#define GAME_UPDATE_PERIOD_MS 333 // 4hz
 
 
 static void process_input(GameState *game);
@@ -15,7 +21,7 @@ static uint8_t every_ms(uint16_t *last, uint16_t period);
 
 int main(void)
 {
-    __xdata GameState game;
+    XDATA GameState game;
     uint16_t last_gravity_time = 0;
     uint16_t current_time = 0; 
  
@@ -44,7 +50,10 @@ int main(void)
         timer_update_display(&game.board);
   
     }
-     test_led_matrix();
+
+#ifdef PLATFORM_NATIVE
+    timer_cleanup();
+#endif
      return 0;
 }
 
