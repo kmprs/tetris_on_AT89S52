@@ -1,8 +1,5 @@
 #ifdef PLATFORM_MCS51
     #include <8051.h>
-    #define XDATA __xdata
-#else 
-    #define XDATA
 #endif
 
 #include <stdint.h>

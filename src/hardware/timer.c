@@ -22,15 +22,15 @@
 // framebuffer: [row][module][column], values 0..7
 // we need to define the framebuffer this way to 
 // iterate over the rows faster
-static __xdata volatile uint8_t frame[8][8][8];
+static XDATA volatile uint8_t frame[8][8][8];
 static volatile uint8_t current_row = 0;
 static volatile uint16_t current_time_ms = 0;
 
 
 static void led_write(uint16_t address, uint8_t value)
 {
-    volatile __xdata uint8_t *ptr;
-    ptr = (volatile __xdata uint8_t *)address;
+    volatile XDATA uint8_t *ptr;
+    ptr = (volatile XDATA uint8_t *)address;
     *ptr = value;
 }
 
@@ -82,17 +82,17 @@ void matrix_clear(uint8_t color)
 
 static void display_row(uint8_t row)
 {
-    __xdata uint8_t* src = &frame[row][0][0];
-    __xdata volatile uint8_t* destination;
+    XDATA uint8_t* src = &frame[row][0][0];
+    XDATA volatile uint8_t* destination;
     uint8_t module, column;
 
     // deactivate all rows
     for (module = 0; module < MODULES; module++)
         // see data sheet/ lecture slides
-        *(__xdata volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x00;
+        *(XDATA volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x00;
 
     // load column data for this row
-    destination = (__xdata volatile uint8_t *)(LED_BASE);
+    destination = (XDATA volatile uint8_t *)(LED_BASE);
     for (module = 0; module < MODULES; module++)
     {
         destination[0] = src[0];
@@ -112,7 +112,7 @@ static void display_row(uint8_t row)
     for (module = 0; module < MODULES; module++)
     {
         // enable (bit 3), row number (bit 0..2)
-        *(__xdata volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x08 | row;
+        *(XDATA volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x08 | row;
     }
 }
 
@@ -192,7 +192,7 @@ uint16_t timer_get_time_ms(void)
     return result;
 }
 
-void timer_update_display(const __xdata Board *board)
+void timer_update_display(const XDATA Board *board)
 {
     uint8_t x, y;
 
