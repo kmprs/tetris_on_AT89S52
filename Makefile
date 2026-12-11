@@ -1,56 +1,77 @@
-CC = sdcc
-
-CFLAGS = -mmcs51 --model-small -Iinclude
-LDFLAGS = --xram-loc 0x0000 --xram-size 0x2000
-
+PLATFORM ?= mcs51
 TARGET ?= main
-BUILD = build/$(TARGET)
+BUILD = build/$(PLATFORM)/$(TARGET)
 
-AVRDUDE = avrdude
-MCU = 89s52
-PROGRAMMER = usbasp
+ifeq ($(PLATFORM),mcs51)
 
-APP_SRC = \
-    src/main.c \
-    src/game/game.c \
-    src/hardware/input.c \
-    src/hardware/timer.c
+    CC = sdcc
+    CFLAGS = -mmcs51 --model-small -Iinclude -DPLATFORM_MCS51
+    LDFLAGS = --xram-loc 0x0000 --xram-size 0x2000
 
-TEST_SRC = test/pcb/$(TARGET).c
+    APP_SRC = \
+        src/main.c \
+        src/game/game.c \
+        src/hardware/input.c \
+        src/hardware/timer.c
 
-ifeq ($(TARGET),main)
-    SRC = $(APP_SRC)
+    TEST_SRC = test/pcb/$(TARGET).c
+
+    ifeq ($(TARGET),main)
+        SRC = $(APP_SRC)
+    else
+        SRC = $(TEST_SRC)
+    endif
+
+    OBJ = $(patsubst %.c,$(BUILD)/%.rel,$(SRC))
+    OUTPUT = $(BUILD).ihx
+
+else ifeq ($(PLATFORM),native)
+
+    CC = clang
+    CFLAGS = -std=c11 -Wall -Wextra -Iinclude -DPLATFORM_NATIVE
+    LDFLAGS =
+
+    SRC = \
+        src/main.c \
+        src/game/game.c \
+        src/native/input.c \
+        src/native/timer.c
+
+    BUILD_DIR = $(BUILD)/obj
+    OBJ = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRC))
+    OUTPUT = $(BUILD)/$(TARGET)
+
 else
-    SRC = $(TEST_SRC)
-endif
-
-OBJ = $(patsubst %.c,$(BUILD)/%.rel,$(SRC))
-
-# Platform-specific commands
-ifeq ($(OS),Windows_NT)
-    MKDIR = if not exist "$(subst /,\,$(dir $@))" mkdir "$(subst /,\,$(dir $@))"
-    RM = rmdir /S /Q build 2>NUL
-    EXE = .exe
-else
-    MKDIR = mkdir -p $(dir $@)
-    RM = rm -rf build
-    EXE =
+    $(error Unknown platform: $(PLATFORM))
 endif
 
 .PHONY: all clean flash
 
-all: $(BUILD).ihx
+all: $(OUTPUT)
+
+# MCS51 compilation
+$(BUILD)/%.rel: %.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c -o $@ $<
 
 $(BUILD).ihx: $(OBJ)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
-$(BUILD)/%.rel: %.c
-	$(MKDIR)
+# Native compilation
+$(BUILD_DIR)/%.o: %.c
+	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-clean:
-	$(RM)
+$(BUILD)/$(TARGET): $(OBJ)
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
-flash: $(BUILD).ihx
-	$(AVRDUDE) -p $(MCU) -c $(PROGRAMMER) \
-		-U flash:w:$<:i
+clean:
+	rm -rf build
+
+flash:
+ifeq ($(PLATFORM),mcs51)
+	avrdude -p 89s52 -c usbasp -U flash:w:$(OUTPUT):i
+else
+	$(error Flashing is only supported on mcs51)
+endif
