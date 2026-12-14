@@ -139,11 +139,36 @@ static uint8_t can_place(Tetromino piece, const Board *board)
     return 1;
 }
 
+static void clear_full_rows(Board *board)
+{
+    for (int y = BOARD_WIDTH - 1; y >= 0; y--)
+    {
+        uint8_t is_full = 1;
+
+        for (int x = 0; x < BOARD_HEIGHT; x++)
+        {
+            if (board->cells[x][y] == TETROMINO_EMPTY) { is_full = 0; break; }
+        }
+
+        if (is_full)
+        {
+            for (int last_y = y; last_y > 0; last_y--)
+                for (int x = 0; x < BOARD_HEIGHT; x++)
+                    board->cells[x][last_y] = board->cells[x][last_y - 1];
+
+            for (int x = 0; x < BOARD_HEIGHT; x++)
+                board->cells[x][0] = TETROMINO_EMPTY;
+
+            y++;
+        }
+    }
+}
+
 static void drop_piece(Tetromino *piece, Board *board)
 {
     // avoid self-collision
     remove_from_board(*piece, board);
-    // create a copy, and test dropping. If success put it
+    // create a copy and test dropping
     Tetromino moved = *piece;
     moved.y++;                 
 
@@ -152,6 +177,7 @@ static void drop_piece(Tetromino *piece, Board *board)
         set_piece(*piece, board);
     } else {
         set_piece(*piece, board);              
+        clear_full_rows(board);
         spawn_new_piece();                     
     }
 }
@@ -179,6 +205,7 @@ void game_init(GameState *game)
 
 void game_reset(GameState *game)
 {
+    game_init(game);
 }
 
 void game_update(GameState *game)
