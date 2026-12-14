@@ -15,8 +15,12 @@
 #define TETROMINO_TYPE_MAX_VALUE 0x7u // 0..7
 #define X_POSITION_MAX_VALUE 0xFu // 0..15
 #define Y_POSITION_MAX_VALUE  0x1Fu // 0..31
-#define ROTATION_MAX_VALUE 0x3u // 0..3
+#define ROTATION_MAX_VALUE 0x3u // 0..x3u
 
+static uint8_t range_state = 0xA7;
+
+
+                        
 typedef enum {
     TETROMINO_EMPTY = 0, 
     TETROMINO_I = 1, 
@@ -110,14 +114,13 @@ static void remove_from_board(Tetromino piece, Board *board)
     }
 }
 
-static void spawn_new_piece()
-{
-    active_piece.type = TETROMINO_I;
-    active_piece.x = 6; 
-    active_piece.y = 0; 
-    active_piece.rotation = ROTATION_NONE; 
+static TetrominoType draw_random_tetromino_type(void){
+    uint8_t lsb = range_state & 1;
+    range_state >>= 1;
+    if (lsb)
+        range_state ^= 0xB8;
+    return (TetrominoType)(range_state % 7) + 1;
 }
-
 
 /** Checks if a piece can be placed in the board */
 static uint8_t can_place(Tetromino piece, const Board *board)
@@ -138,6 +141,16 @@ static uint8_t can_place(Tetromino piece, const Board *board)
     }
     return 1;
 }
+
+static uint8_t spawn_new_piece(Board* board)
+{
+    active_piece.type = draw_random_tetromino_type();
+    active_piece.x = 6; 
+    active_piece.y = 0; 
+    active_piece.rotation = ROTATION_NONE; 
+    return can_place(active_piece, board);
+}
+
 
 static void clear_full_rows(Board *board)
 {
@@ -164,21 +177,23 @@ static void clear_full_rows(Board *board)
     }
 }
 
-static void drop_piece(Tetromino *piece, Board *board)
+static void drop_piece(Tetromino *piece, GameState* game)
 {
     // avoid self-collision
-    remove_from_board(*piece, board);
+    remove_from_board(*piece, &game->board);
     // create a copy and test dropping
     Tetromino moved = *piece;
     moved.y++;                 
 
-    if (can_place(moved, board)) {
+    if (can_place(moved, &game->board)) {
         *piece = moved;
-        set_piece(*piece, board);
+        set_piece(*piece, &game->board);
     } else {
-        set_piece(*piece, board);              
-        clear_full_rows(board);
-        spawn_new_piece();                     
+        set_piece(*piece, &game->board);              
+        clear_full_rows(&game->board);
+        if(!spawn_new_piece(&game->board)){
+            game->game_over = 1; 
+        };
     }
 }
 
@@ -200,7 +215,7 @@ static void rotate_piece(Tetromino* piece, Board *board)
 void game_init(GameState *game)
 {
     memset(game, 0, sizeof(GameState));
-    spawn_new_piece();
+    spawn_new_piece(&game->board);
 }
 
 void game_reset(GameState *game)
