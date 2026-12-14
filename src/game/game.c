@@ -215,7 +215,7 @@ static void rotate_piece(Tetromino* piece, Board *board)
 void game_init(GameState *game)
 {
     memset(game, 0, sizeof(GameState));
-    spawn_new_piece(&game->board);
+    (void)spawn_new_piece(&game->board);
 }
 
 void game_reset(GameState *game)
@@ -225,7 +225,7 @@ void game_reset(GameState *game)
 
 void game_update(GameState *game)
 {
-    drop_piece(&active_piece, &game->board);
+    drop_piece(&active_piece, game);
 }
 
 void game_move_left(GameState *game)
@@ -263,7 +263,7 @@ void game_rotate(GameState *game)
 
 void game_soft_drop(GameState *game)
 {
-    drop_piece(&active_piece, &game->board);
+    drop_piece(&active_piece, game);
 }
 
 void game_hard_drop(GameState *game)

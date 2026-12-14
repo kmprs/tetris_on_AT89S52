@@ -73,6 +73,10 @@ static InputEvent map_key(char key) {
         case 'R':
             return INPUT_EVENT_RESTART;
 
+        case '\n':
+        case '\r':
+            return INPUT_EVENT_ENTER;
+
         default:
             return INPUT_EVENT_NO_EVENT;
     }
