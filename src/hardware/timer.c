@@ -80,6 +80,8 @@ void matrix_clear(uint8_t color)
                 frame[row][module][column] = encoded_color;
 }
 
+#pragma save
+#pragma nooverlay
 static void display_row(uint8_t row)
 {
     XDATA uint8_t* src = &frame[row][0][0];
@@ -115,6 +117,7 @@ static void display_row(uint8_t row)
         *(XDATA volatile uint8_t *)(LED_BASE + ((uint16_t)module << 4) + 8) = 0x08 | row;
     }
 }
+#pragma restore
 
 // timer 0 ISR
 void timer0_isr(void) __interrupt(1)

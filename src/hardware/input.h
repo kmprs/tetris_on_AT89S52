@@ -1,10 +1,17 @@
 #ifndef INPUT_H
 #define INPUT_H
 
+#ifdef PLATFORM_MCS51
+    #include <8051.h>
+#endif 
+
 #include <stdint.h>
 
-void keyboard_isr(void) __interrupt(4);
-uint8_t keyboard_new(void);
+#ifdef PLATFORM_MCS51
+    void keyboard_isr(void) __interrupt(4);
+    uint8_t keyboard_new(void);
+#endif 
+
 
 typedef enum {
     INPUT_EVENT_LEFT      = 0,

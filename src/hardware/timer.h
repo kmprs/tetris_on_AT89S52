@@ -11,8 +11,11 @@
 
 #include "../game/game.h"
 
-void timer0_isr(void) __interrupt(1);
-void timer1_isr(void) __interrupt(3);
+
+#ifdef PLATFORM_MCS51
+    void timer0_isr(void) __interrupt(1);
+    void timer1_isr(void) __interrupt(3);
+#endif
 
 void timer_init(void);
 

@@ -11,7 +11,7 @@
 #include "hardware/timer.h"
 
 
-#define GAME_UPDATE_PERIOD_MS 333 // 4hz
+#define GAME_UPDATE_PERIOD_MS 333 // 3hz
 
 
 static void process_input(GameState *game);
@@ -68,7 +68,6 @@ int main(void)
   
         // hardware game state update
         timer_update_display(&game.board);
-  
     }
 
 #ifdef PLATFORM_NATIVE
@@ -80,10 +79,10 @@ int main(void)
 
 static void process_input(GameState *game)
 {
-    if (!keyboard_new())
-    {
-        return;
-    }
+#ifdef PLATFORM_MCS51
+    if (!keyboard_new()) return;
+#endif
+
     InputEvent event = input_poll();
 
     switch (event) {

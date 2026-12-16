@@ -17,7 +17,7 @@ void input_init(void)
 
     T2CON = 0x00; //Timer 2 reset
     RCAP2H = 0xFF; // High bits for baud rate
-    RCAP2L = 0xCE; // Low bits for baud rate
+    RCAP2L = 0xD3; // Low bits for baud rate
     TH2 = RCAP2H; //set high bit in timer register  
     TL2 = RCAP2L; // set low bit in timer register
     T2CON = 0x24; //Timer 2 start and in uart receive mode
@@ -27,6 +27,8 @@ void input_init(void)
     
 }
 
+#pragma save
+#pragma nooverlay
 static uint8_t check_parity(uint8_t serial, uint8_t parity)
 {
     for (uint8_t i = 0; i <8; i++)
@@ -36,6 +38,7 @@ static uint8_t check_parity(uint8_t serial, uint8_t parity)
     }
     return parity;
 }
+#pragma restore
 
 
 void keyboard_isr(void) __interrupt(4)
@@ -52,12 +55,10 @@ void keyboard_isr(void) __interrupt(4)
         }
         
     }
-    /*
     if (TI == 1) 
     {
         TI = 0;
     }
-        */
 }
 
 uint8_t keyboard_new(void)
@@ -79,7 +80,7 @@ InputEvent input_poll()
         case 0x1B:
             return INPUT_EVENT_SOFT_DROP;
         case 0x29:
-            return INPUT_EVENT_HARD_DROP;
+            return INPUT_EVENT_ENTER;
         case 0x76:
             return INPUT_EVENT_RESTART;
         default:
