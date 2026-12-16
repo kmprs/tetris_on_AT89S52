@@ -124,7 +124,7 @@ static uint8_t spawn_new_piece(Board *board)
     return 1;
 }
 
-/** Moves and/or rotates the active piece if the target is free */
+/** moves and/or rotates the active piece if the target is free */
 static uint8_t try_move(Board *board, int8_t dx, int8_t dy, uint8_t turns)
 {
     uint8_t old_rotation = active_piece.rotation;

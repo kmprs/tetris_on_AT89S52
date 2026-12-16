@@ -2,11 +2,12 @@ PLATFORM ?= mcs51
 TARGET ?= main
 BUILD = build/$(PLATFORM)/$(TARGET)
 
+
 ifeq ($(PLATFORM),mcs51)
 
     CC = sdcc
     CFLAGS = -mmcs51 --model-small -Iinclude -DPLATFORM_MCS51
-    LDFLAGS = --xram-loc 0x0000 --xram-size 0x2000
+    LDFLAGS = --code-size 0x2000 --iram-size 0x100 --xram-loc 0x0000 --xram-size 0x1E00
 
     APP_SRC = \
         src/main.c \
@@ -37,8 +38,7 @@ else ifeq ($(PLATFORM),native)
         src/native/input.c \
         src/native/timer.c
 
-    BUILD_DIR = $(BUILD)/obj
-    OBJ = $(patsubst %.c,$(BUILD_DIR)/%.o,$(SRC))
+    OBJ = $(patsubst %.c,$(BUILD)/obj/%.o,$(SRC))
     OUTPUT = $(BUILD)/$(TARGET)
 
 else
@@ -46,32 +46,39 @@ else
 endif
 
 .PHONY: all clean flash
+.DELETE_ON_ERROR:
 
 all: $(OUTPUT)
 
-# MCS51 compilation
+$(OBJ): $(HEADERS) Makefile
+
+ifeq ($(PLATFORM),mcs51)
+
 $(BUILD)/%.rel: %.c
-	mkdir -p $(dir $@)
+	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(BUILD).ihx: $(OBJ)
+$(OUTPUT): $(OBJ)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
-# Native compilation
-$(BUILD_DIR)/%.o: %.c
-	mkdir -p $(dir $@)
+# Builds first; if the build fails, nothing is flashed
+flash: $(OUTPUT)
+	avrdude -p 89s52 -c usbasp -U flash:w:$(OUTPUT):i
+
+else
+
+$(BUILD)/obj/%.o: %.c
+	mkdir -p $(@D)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
-$(BUILD)/$(TARGET): $(OBJ)
-	mkdir -p $(dir $@)
+$(OUTPUT): $(OBJ)
+	mkdir -p $(@D)
 	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^
+
+flash:
+	$(error Flashing is only supported on mcs51)
+
+endif
 
 clean:
 	rm -rf build
-
-flash:
-ifeq ($(PLATFORM),mcs51)
-	avrdude -p 89s52 -c usbasp -U flash:w:$(OUTPUT):i
-else
-	$(error Flashing is only supported on mcs51)
-endif

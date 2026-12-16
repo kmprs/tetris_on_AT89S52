@@ -11,7 +11,7 @@
 #include "hardware/timer.h"
 
 
-#define GAME_UPDATE_PERIOD_MS 333 // 3hz
+#define GAME_UPDATE_PERIOD_MS 150
 
 
 static void process_input(GameState *game);
@@ -59,7 +59,7 @@ int main(void)
             game_reset(&game);
             last_gravity_time = timer_get_time_ms();
         } else {
-            if (every_ms(&last_animation, 120))
+            if (every_ms(&last_animation, 50))
             {
                 draw_tetris(game.board.cells);
                 timer_update_display(&game.board);
@@ -109,6 +109,8 @@ static void process_input(GameState *game)
         case INPUT_EVENT_RESTART:
             if (game->game_over) {
                 game_reset(game);
+            } else {
+                game->game_over = 1;
             }
             break;
 
