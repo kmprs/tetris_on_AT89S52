@@ -30,21 +30,6 @@ static const uint8_t tetris_font[6][5] = {
 static uint8_t start_game = 0;
 static uint8_t animation_frame = 0;
 
-static void delay_ms(uint16_t duration)
-{
-    uint16_t start = timer_get_time_ms();
-    while ((uint16_t)(timer_get_time_ms() - start) < duration){}
-}
-
-static uint8_t every_ms(uint16_t *last, uint16_t period)
-{
-    if ((uint16_t)(timer_get_time_ms() - *last) >= period)
-    {
-        *last += period;
-        return 1;
-    }
-    return 0;
-}
 
 int main(void)
 {
