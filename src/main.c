@@ -58,12 +58,9 @@ int main(void)
             start_game = 0;
             game_reset(&game);
             last_gravity_time = timer_get_time_ms();
-        } else {
-            if (every_ms(&last_animation, 50))
-            {
-                draw_tetris(game.board.cells);
-                timer_update_display(&game.board);
-            }
+        } else if (every_ms(&last_animation, 10)) 
+        {
+            draw_tetris(game.board.cells);
         }
   
         // hardware game state update
