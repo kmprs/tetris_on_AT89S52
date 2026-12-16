@@ -60,7 +60,11 @@ int main(void)
 
 static void process_input(GameState *game)
 {
-    InputEvent event = input_poll();
+    if (!keyboard_new)
+    {
+        return;
+    }
+    InputEvent event = input_poll(keyboard_read());
 
     switch (event) {
         case INPUT_EVENT_LEFT:

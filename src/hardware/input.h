@@ -3,6 +3,9 @@
 
 #include <stdint.h>
 
+void keyboard_isr(void) __interrupt(4);
+uint8_t keyboard_read(void);
+uint8_t keyboard_new(void);
 
 typedef enum {
     INPUT_EVENT_LEFT      = 0,
