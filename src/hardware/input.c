@@ -1,8 +1,9 @@
 #include "input.h"
 #include <8052.h>
 
-static volatile uint8_t keycode = 0;
-static volatile uint8_t new_key = 0;
+static volatile uint8_t keycode = 0; //the code of the pressed key
+static volatile uint8_t new_key = 0; // flag whether a new code is present
+static volatile int8_t discard = 0; // counter for next two keys, send after button release
 
 void input_init(void)
 {
@@ -44,17 +45,20 @@ void keyboard_isr(void) __interrupt(4)
     {
         uint8_t serial = SBUF; 
         uint8_t parity = RB8; //ninth parity bit
-
+        
         RI = 0;
-        if (serial > 0x76)
+
+        if (discard > 0 || serial > 0x76)
         {
+            discard =- 1;
             return;
         }
-        
-        if (check_parity(serial, parity))
+
+        if (!duplicate && (serial, parity))
         {
             keycode = serial;
             new_key = 1;
+            discard = 2;
         }
         
     }
