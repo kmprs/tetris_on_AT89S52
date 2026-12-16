@@ -52,12 +52,12 @@ void keyboard_isr(void) __interrupt(4)
         }
         
     }
-    /*
+    
     if (TI == 1) 
     {
         TI = 0;
     }
-        */
+    
 }
 
 uint8_t keyboard_new(void)
