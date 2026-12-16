@@ -44,7 +44,13 @@ void keyboard_isr(void) __interrupt(4)
     {
         uint8_t serial = SBUF; 
         uint8_t parity = RB8; //ninth parity bit
+
         RI = 0;
+        if (serial > 0x76)
+        {
+            return;
+        }
+        
         if (check_parity(serial, parity))
         {
             keycode = serial;
