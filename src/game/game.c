@@ -64,12 +64,6 @@ static const CODE uint16_t piece_masks[8][4] = {
 };
 
 
-/*
- * No function here copies a Tetromino or passes one by value: everything works
- * directly on active_piece.
- */
-
-/* Writes value into the board cells covered by the active piece */
 static void paint_piece(Board *board, uint8_t value)
 {
     uint16_t mask = piece_masks[active_piece.type][active_piece.rotation];
@@ -91,7 +85,6 @@ static TetrominoType draw_random_tetromino_type(void){
     return (TetrominoType)(range_state % 7) + 1;
 }
 
-/** Checks if the active piece fits where it currently is */
 static uint8_t can_place(const Board *board)
 {
     uint16_t mask = piece_masks[active_piece.type][active_piece.rotation];
@@ -111,7 +104,6 @@ static uint8_t can_place(const Board *board)
     return 1;
 }
 
-/** Spawns and draws a new piece; returns 0 if there is no room for it */
 static uint8_t spawn_new_piece(Board *board)
 {
     active_piece.type = draw_random_tetromino_type();
@@ -124,7 +116,6 @@ static uint8_t spawn_new_piece(Board *board)
     return 1;
 }
 
-/** moves and/or rotates the active piece if the target is free */
 static uint8_t try_move(Board *board, int8_t dx, int8_t dy, uint8_t turns)
 {
     uint8_t old_rotation = active_piece.rotation;
@@ -222,5 +213,5 @@ void game_soft_drop(GameState *game)
 
 void game_hard_drop(GameState *game)
 {
-    (void)game;     // not implemented yet
+    (void)game; // not implemented
 }

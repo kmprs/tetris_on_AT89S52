@@ -12,7 +12,7 @@
 
 
 #define GAME_UPDATE_PERIOD_MS 150
-
+#define GAME_OVER_ANIMATION_PERIOD_MS 150
 
 static void process_input(GameState *game);
 static void delay_ms(uint16_t duration);
@@ -53,18 +53,19 @@ int main(void)
                 game_update(&game);
                 last_gravity_time = current_time;
             }
+            timer_update_display(&game.board);
         } else if (start_game)
         {
             start_game = 0;
             game_reset(&game);
             last_gravity_time = timer_get_time_ms();
-        } else if (every_ms(&last_animation, 10)) 
+        } else if (every_ms(&last_animation, GAME_OVER_ANIMATION_PERIOD_MS)) 
         {
             draw_tetris(game.board.cells);
+            timer_update_display(&game.board);
         }
   
         // hardware game state update
-        timer_update_display(&game.board);
     }
 
 #ifdef PLATFORM_NATIVE
@@ -142,7 +143,7 @@ static uint8_t every_ms(uint16_t *last, uint16_t period)
 
 static void draw_tetris(uint8_t board[BOARD_HEIGHT][BOARD_WIDTH])
 {
-    animation_frame++;
+    animation_frame += 1;
     for (uint8_t y = 0; y < BOARD_HEIGHT; y++)
     {
         for (uint8_t x = 0; x < BOARD_WIDTH; x++)
