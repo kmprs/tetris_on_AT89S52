@@ -57,7 +57,7 @@ void keyboard_isr(void) __interrupt(4)
             return;
         }
 
-        if (!duplicate && (serial, parity))
+        if (check_parity(serial, parity))
         {
             keycode = serial;
             new_key = 1;
