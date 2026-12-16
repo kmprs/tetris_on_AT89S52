@@ -3,8 +3,8 @@
 
 #include <stdint.h>
 
-#define BOARD_WIDTH  16
-#define BOARD_HEIGHT 32
+#define BOARD_WIDTH  32
+#define BOARD_HEIGHT 16
 
 typedef struct {
     uint8_t cells[BOARD_HEIGHT][BOARD_WIDTH];

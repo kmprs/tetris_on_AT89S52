@@ -14,6 +14,7 @@ typedef enum {
     INPUT_EVENT_HARD_DROP = 4,
     INPUT_EVENT_RESTART   = 5,
     INPUT_EVENT_NO_EVENT  = 6,
+    INPUT_EVENT_ENTER  = 7,
 } InputEvent;
 
 
