@@ -27,6 +27,17 @@ void input_init(void)
     
 }
 
+static uint8_t check_parity(uint8_t serial, uint8_t parity)
+{
+    for (uint8_t i = 0; i <8; i++)
+    {
+        parity ^= (serial & 1); //logical and the ones in data, if uneven will be 1
+        serial >>= 1; //shift bits one to right, throwing lowest bit out
+    }
+    return parity;
+}
+
+
 void keyboard_isr(void) __interrupt(4)
 {
     if (RI == 1) 
@@ -49,29 +60,14 @@ void keyboard_isr(void) __interrupt(4)
         */
 }
 
-static uint8_t check_parity(uint8_t serial, uint8_t parity)
-{
-    for (uint8_t i = 0; i <8; i++)
-    {
-        parity ^= (serial & 1); //logical and the ones in data, if uneven will be 1
-        serial >>= 1; //shift bits one to right, throwing lowest bit out
-    }
-    return parity;
-}
-
 uint8_t keyboard_new(void)
 {
     return new_key;
 }
 
-uint8_t keyboard_read(void)
+InputEvent input_poll()
 {
     new_key = 0;
-    return keycode;
-}
-
-InputEvent input_poll(uint8_t keycode)
-{
     switch(keycode)
     {
         case 0x1C:
